@@ -28,6 +28,9 @@ Fonts for tests are read from `public/fonts/` by `tests/helpers.ts`. Sample text
 `scripts/validate_dxf.py` reads every DXF in `magicart-kit/` and `tests/golden/` with **ezdxf** and fails
 on audit errors, open or unexpected entities, or non-ASCII bytes.
 
+Its log prints R14 files as `AC1015`. That is expected: ezdxf upgrades R13/R14 drawings to R2000 in memory
+when it loads them. The files themselves still say `AC1014` (checked by `tests/export.test.ts`).
+
 ## Visual check against the browser's own rendering
 
 When shaping or a font changes, compare our geometry with Chrome's rendering of the same font

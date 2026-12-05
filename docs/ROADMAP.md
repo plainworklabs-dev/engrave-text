@@ -18,7 +18,7 @@ Each stage ends with something working and testable. Update the checkboxes in th
 - [x] Minimal UI with live mm preview; settings saved (text never saved)
 - [x] MagicART import test kit + checklist (`npm run kit`, also on the site as `magicart-kit.zip`)
 - [ ] **Owner:** run the test kit in MagicART and record the results in [MAGICART.md](MAGICART.md)
-- [ ] First deploy to GitHub Pages (repo `plainworklabs-dev/engrave-text`)
+- [x] First deploy to GitHub Pages (repo `plainworklabs-dev/engrave-text`, 2026-12-05; CI and ezdxf validation green)
 
 ## Stage 2: text engine for all scripts
 - [ ] Bundle Hebrew fonts (Frank Ruhl Libre, David Libre, Heebo, Suez One, Bellefair, Gveret Levin, Solitreo)

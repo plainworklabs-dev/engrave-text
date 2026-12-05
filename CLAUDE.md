@@ -23,8 +23,12 @@ installing software** (for example "OK if I install Node.js LTS with winget?").
 node --version      # need v22 or newer
 npm --version
 git --version
-gh auth status      # GitHub CLI, signed in to the account that owns the repo
+gh auth status      # GitHub CLI; the active account must be plainworklabs-dev
+git config user.email   # must be the noreply address, never a personal e-mail (public repo)
 ```
+
+If `git config user.email` shows a personal address, set the repository-only identity from
+[docs/SETUP.md](docs/SETUP.md) ("Get the code and run it") before committing.
 
 Then:
 
@@ -134,5 +138,6 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The reasons behind each c
 
 ## 9. Current status and next step
 
-See [docs/ROADMAP.md](docs/ROADMAP.md). Stage 1 is built. **Waiting on:** the owner's MagicART test kit results
-(they decide the SVG/PLT defaults) and the first GitHub Pages deploy.
+See [docs/ROADMAP.md](docs/ROADMAP.md). Stage 1 is built and live at https://plainworklabs-dev.github.io/engrave-text/
+(repo `plainworklabs-dev/engrave-text`, first deploy 2026-12-05). **Waiting on:** the owner's MagicART test kit
+results, which decide the SVG/PLT defaults. Record them in [docs/MAGICART.md](docs/MAGICART.md), then start Stage 2.

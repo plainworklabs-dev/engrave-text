@@ -48,7 +48,8 @@ gh auth login --hostname github.com --git-protocol https --web
 
 It shows a one-time code and opens github.com. Make sure the browser is signed in as the right
 account before entering the code. `gh auth status` shows which account is active, and
-`gh auth switch` changes it.
+`gh auth switch` changes it. The owner's PC has two accounts signed in; **plainworklabs-dev** must be
+the active one when pushing to this project.
 
 ## Get the code and run it
 
@@ -63,6 +64,20 @@ npm run dev
 
 `npm run check` must end without errors. `npm run dev` prints a local address (http://localhost:5173)
 to open in a browser.
+
+Set the commit identity **for this repository only**. The repository is public, so commits must not carry
+the owner's personal name or e-mail address; use the GitHub account's private "noreply" address instead:
+
+```powershell
+git config user.name "plainworklabs-dev"
+```
+
+```powershell
+git config user.email "33841703+plainworklabs-dev@users.noreply.github.com"
+```
+
+(Run these inside the `engrave-text` folder. Without `--global` they do not change other projects.
+`33841703` is the id of the plainworklabs-dev account: `gh api user --jq .id`.)
 
 In the Claude desktop app, `.claude/launch.json` defines two servers for the browser pane:
 `engrave-text-dev` (dev server) and `engrave-text-prod-preview` (serves the production build after `npm run build`).

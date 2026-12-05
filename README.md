@@ -7,8 +7,9 @@ and the result is saved as **DXF**, SVG or PLT in exact millimetres.
 
 Everything runs in the browser. There is no server: your text and your fonts are never uploaded.
 
-- **Live site:** https://plainworklabs-dev.github.io/engrave-text/ (after the first deploy, see [docs/DEPLOY.md](docs/DEPLOY.md))
-- **Status:** Stage 1 of the [roadmap](docs/ROADMAP.md). Arabic fonts, DXF R14/R12, SVG and PLT work. The MagicART test kit is ready.
+- **Live site:** https://plainworklabs-dev.github.io/engrave-text/ (updates automatically after every push to `main`, see [docs/DEPLOY.md](docs/DEPLOY.md))
+- **Status:** Stage 1 of the [roadmap](docs/ROADMAP.md). Arabic fonts, DXF R14/R12, SVG and PLT work. The MagicART test kit is ready
+  (download it from the link at the bottom of the live site).
 
 ## Why this exists
 

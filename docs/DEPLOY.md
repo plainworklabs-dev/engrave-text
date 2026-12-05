@@ -7,7 +7,9 @@
 
 ## One-time setup
 
-These steps were done once. Repeat them only for a new repository.
+These steps were done once, on 2026-12-05 (the first run, with tests, build, ezdxf validation and deploy,
+took about 30 seconds). Repeat them only for a new repository. Before the first push, set the
+repository-only commit identity from [SETUP.md](SETUP.md), because the repository is public.
 
 1. Create the repository (public) and push `main`:
    ```powershell
