@@ -23,11 +23,13 @@ const PRECISIONS = [
   { label: 'Coarse (0.02 mm)', value: 0.02 },
 ] as const;
 
+// Labels show 1-6: Arabic-Indic and Persian digits differ only in 4, 5 and 6
+// (٤٥٦ vs ۴۵۶), and 0 looks like a dot in both, so 0123 made them look identical.
 const DIGITS = [
   { label: 'As typed', value: 'keep' },
-  { label: '0123 Western', value: 'western' },
-  { label: '٠١٢٣ Arabic', value: 'arabic' },
-  { label: '۰۱۲۳ Persian', value: 'persian' },
+  { label: '123456 Western', value: 'western' },
+  { label: '١٢٣٤٥٦ Arabic', value: 'arabic' },
+  { label: '۱۲۳۴۵۶ Persian', value: 'persian' },
 ] as const;
 
 type FontState = { status: 'loading' } | { status: 'ready'; font: EngraveFont } | { status: 'error'; message: string };

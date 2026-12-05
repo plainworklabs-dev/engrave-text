@@ -30,7 +30,8 @@ and **"Group objects"** options.
 - Overlapping glyph pieces (very common in Ruqaa and at Arabic letter joins) must be merged into clean
   outlines plus holes. Otherwise the fill engraves overlaps badly.
 - Text inside a ring is often only **1.5–3 mm** tall, so mm precision and the flattening tolerance matter.
-- Customers want Western (0123), Arabic-Indic (٠١٢٣) or Persian (۰۱۲۳) digits.
+- Customers want Western (0123), Arabic-Indic (٠١٢٣٤٥٦) or Persian (۰۱۲۳۴۵۶) digits. Arabic and Persian
+  digits differ only in 4, 5 and 6 (٤٥٦ vs ۴۵۶). Arab customers expect the Arabic ones.
 
 ## The import test kit
 

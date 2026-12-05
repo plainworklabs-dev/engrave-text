@@ -24,7 +24,8 @@ See [docs/MAGICART.md](docs/MAGICART.md) for what works in MagicART and what doe
 2. Pick a font from the **Arabic**, **Hebrew** or **English** tab. Every font shows your own text, so you can
    compare them. Choose a weight (Light … Bold … Black) if the font has several.
    Your own font: **My fonts** → add a font file, or pick a font installed on this computer.
-3. Pick a digit style (0123 / ٠١٢٣ / ۰۱۲۳) and set the text height in mm (the height of the whole engraved text).
+3. Pick a digit style (Western 123456, Arabic ١٢٣٤٥٦ or Persian ۱۲۳۴۵۶; Arabic and Persian differ in 4, 5 and 6)
+   and set the text height in mm (the height of the whole engraved text).
 4. Click **Download DXF** and import the file into the engraving software.
 
 The preview shows the exact shapes that will be exported, on a millimetre grid.
