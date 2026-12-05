@@ -50,6 +50,8 @@ npm run kit     # build the MagicART import test kit into ./magicart-kit/
 | File | What it covers |
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | Entry point: rules, commands, where things are, how to make common changes |
+| [AGENTS.md](AGENTS.md) | Pointer to CLAUDE.md for other AI coding tools |
+| [docs/CONTINUING.md](docs/CONTINUING.md) | For the owner: continuing on a new computer or with a new AI, undoing changes, backups |
 | [docs/SETUP.md](docs/SETUP.md) | Setting up a new computer from scratch |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How text becomes geometry: pipeline, modules, conventions |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every important decision and why (libraries, defaults, formats) |

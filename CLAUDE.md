@@ -12,7 +12,9 @@ runs in the user's browser.
 
 The owner is not a software developer. Explain things in plain language, say what you need from
 them and why, and keep the docs complete enough that a new session on a new computer can continue
-without them re-explaining anything.
+without them re-explaining anything. Chats are not kept between sessions: write results and decisions
+into the docs. Other AI tools read [AGENTS.md](AGENTS.md), which points here. How the project survives a
+new computer or a new AI, undoing changes and backups: [docs/CONTINUING.md](docs/CONTINUING.md).
 
 ## 2. First thing in a new session: check the environment
 
@@ -132,6 +134,8 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The reasons behind each c
 4. **Docs updated in the same change:** this file if rules or structure changed, plus the relevant `docs/*.md`,
    and [docs/ROADMAP.md](docs/ROADMAP.md) status. Undocumented decisions get lost, so write down the "why".
 5. Commit messages explain the why. Do not commit `dist/`, `magicart-kit/` or `node_modules/`.
+6. Pushing to `main` publishes the live site: ask the owner first. Never force-push `main`; undo a change
+   with `git revert`.
 
 ## 8. MagicART lessons (summary; full version in [docs/MAGICART.md](docs/MAGICART.md))
 

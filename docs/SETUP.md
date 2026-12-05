@@ -12,7 +12,8 @@ the checks itself and **ask the owner before installing anything**.
 | **GitHub CLI (`gh`)**, signed in | Creating the repo, pushing, checking CI | Development and deploy |
 | Python 3 + `ezdxf` *(optional)* | Runs the reference DXF validator locally (CI always runs it) | Optional |
 
-Nothing needs to be installed to **use** the tool. It is a website.
+Nothing needs to be installed to **use** the tool. It is a website. An AI that works directly on GitHub
+(in the cloud) does not need any of this on your computer either; see [CONTINUING.md](CONTINUING.md).
 
 ## Windows (the main development machine)
 
@@ -111,5 +112,8 @@ python scripts/validate_dxf.py magicart-kit tests/golden
   (used by `tsx`) works without its postinstall step on Windows.
 - **Tests fail right after `npm ci` on a fresh clone:** check that `.gitattributes` kept `tests/golden/*`
   byte-exact (no CRLF/LF conversion). `git config core.autocrlf` should not rewrite them; the attributes file marks them `-text`.
+- **`Module "module" has been externalized for browser compatibility` during `npm run build`:** harmless.
+  harfbuzzjs mentions a Node-only module that the browser build never uses. PowerShell shows it in red
+  as an error, but the build continues and ends with `built in …`.
 - **The page is blank in the browser:** open the developer console. The WASM file must be served next to the JS
   (Vite does this; do not move files in `dist/assets/`).
