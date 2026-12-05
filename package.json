@@ -1,0 +1,39 @@
+{
+  "name": "engrave-text",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Type text in any language, pick a font, download a clean engraving-ready vector file (DXF, SVG, PLT). Runs fully in the browser.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && tsx scripts/make-kit.ts --zip-only --zip dist/magicart-kit.zip",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:update": "vitest run --update",
+    "kit": "tsx scripts/make-kit.ts",
+    "inspect-font": "tsx scripts/inspect-font.ts",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@countertype/clipper2-ts": "^1.5.4-3.9a869ba",
+    "bidi-js": "^1.1.0",
+    "harfbuzzjs": "^1.6.4",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^24.19.4",
+    "dxf-parser": "^1.1.2",
+    "fflate": "^0.8.3",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

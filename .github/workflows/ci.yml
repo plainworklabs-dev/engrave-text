@@ -1,0 +1,67 @@
+# Test, build and deploy Engrave Text.
+#
+# - Every push and pull request: typecheck, unit tests, production build,
+#   MagicART test kit, and validation of every DXF with ezdxf (reference
+#   Python DXF library).
+# - Push to main: additionally deploys dist/ to GitHub Pages.
+#
+# One-time repo setting: Settings -> Pages -> Build and deployment ->
+# Source = "GitHub Actions" (see docs/DEPLOY.md).
+name: CI and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run kit
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install "ezdxf>=1.4,<2"
+      - name: Validate DXF files with ezdxf
+        run: python scripts/validate_dxf.py magicart-kit tests/golden
+
+      - name: Upload site for GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
