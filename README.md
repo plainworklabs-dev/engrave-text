@@ -8,8 +8,8 @@ and the result is saved as **DXF**, SVG or PLT in exact millimetres.
 Everything runs in the browser. There is no server: your text and your fonts are never uploaded.
 
 - **Live site:** https://plainworklabs-dev.github.io/engrave-text/ (updates automatically after every push to `main`, see [docs/DEPLOY.md](docs/DEPLOY.md))
-- **Status:** Stage 1 of the [roadmap](docs/ROADMAP.md). Arabic fonts, DXF R14/R12, SVG and PLT work. The MagicART test kit is ready
-  (download it from the link at the bottom of the live site).
+- **Status:** Stage 2 of the [roadmap](docs/ROADMAP.md). 38 Arabic, Hebrew and English fonts plus your own fonts;
+  DXF R14/R12, SVG and PLT. The MagicART test kit is ready (download it from the link at the bottom of the live site).
 
 ## Why this exists
 
@@ -21,13 +21,17 @@ See [docs/MAGICART.md](docs/MAGICART.md) for what works in MagicART and what doe
 ## Using it
 
 1. Type the text. Press Enter for a second line.
-2. Pick a font and a digit style (0123 / ٠١٢٣ / ۰۱۲۳).
-3. Set the text height in mm (the height of the whole engraved text).
+2. Pick a font from the **Arabic**, **Hebrew** or **English** tab. Every font shows your own text, so you can
+   compare them. Choose a weight (Light … Bold … Black) if the font has several.
+   Your own font: **My fonts** → add a font file, or pick a font installed on this computer.
+3. Pick a digit style (0123 / ٠١٢٣ / ۰۱۲۳) and set the text height in mm (the height of the whole engraved text).
 4. Click **Download DXF** and import the file into the engraving software.
 
 The preview shows the exact shapes that will be exported, on a millimetre grid.
 If the font cannot draw some letters (for example Hebrew in an Arabic-only font), you get a warning
-instead of a file with missing letters.
+instead of a file with missing letters, and the font list marks which fonts can't write your text.
+
+38 font families are built in (all free under the SIL Open Font License); see [docs/FONTS.md](docs/FONTS.md).
 
 ## For developers (and AI agents)
 

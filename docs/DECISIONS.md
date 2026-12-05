@@ -97,5 +97,37 @@ needed yet. Planned for Stage 4 (font picker with many live previews).
 
 ### D16. Diwani/Thuluth fonts are not bundled (2026-12-05)
 **Why:** research found no good-quality OFL Diwani or Thuluth font. Free "Diwani" downloads have unclear licences.
-Windows ships **Aldhabi** (Diwani-inspired), which can be used through "Use my own font" (Stage 4).
+Windows ships **Aldhabi** (Diwani-inspired), which can be used through **My fonts → Fonts on this computer** (D19).
 Revisit if a properly licensed font appears.
+
+### D17. A curated set of fonts in three tabs: Arabic, Hebrew, English (2026-12-05)
+**Why:** the owner asked for the most-used styles of each language, grouped. 38 OFL families were chosen
+from about 90 candidates: every style a jewelry customer asks for (calligraphy, Naskh, Kufi, modern, serif,
+sans, handwriting, scripts, engraved capitals), each verified against Chrome's rendering. Fonts that are
+too thin to engrave at 2–3 mm, hard to read, or near-duplicates were left out (list in [FONTS.md](FONTS.md)).
+A family can appear in more than one tab (Rubik, Bona Nova, Amatic SC); each tab lists its own fonts first.
+**Rejected:** bundling everything available (a long list makes choosing harder, and the repo bigger).
+
+### D18. Variable fonts: one file, a weight list from Light up (2026-12-05)
+**Why:** most current Google Fonts ship only as variable fonts. HarfBuzz applies the weight to shaping
+and outlines (`setVariations`), so one file gives Light…Black. Weights below 300 are not offered: those
+strokes are too thin to engrave. Variable outlines often overlap inside a glyph; the NonZero union (D11)
+already cleans that up. Each weight is its own `EngraveFont` (its own outline cache); the file is
+downloaded once.
+
+### D19. "My fonts": the user's own fonts, stored only in this browser (2026-12-05)
+**Why:** shops often own fonts that cannot be bundled (paid fonts, Windows/Office fonts such as Aldhabi,
+Traditional Arabic, David, Miriam). Two ways in: a file (TTF/OTF/TTC/WOFF, also by drag and drop) or the
+fonts installed on the computer (Local Font Access API, Chrome/Edge, after the browser asks permission).
+Fonts are kept in IndexedDB so the shop does not have to add them again. Nothing is uploaded (D1).
+This does not conflict with D13: a font is not customer data, the engraved text is still never stored.
+**WOFF2 is refused** with a clear message: it is a web-only format (desktop fonts are TTF/OTF), and
+decoding it needs Brotli plus a glyph-table rebuild (a large extra library). Revisit if users ask.
+
+### D20. Font previews are drawn by our engine, lazily (2026-12-05)
+**Why:** what the customer sees in the list must be exactly what gets engraved, including missing
+letters, so the picker uses the same shaping as the export (not CSS fonts). Previews keep the curves and
+skip flattening and merging (`core/preview.ts`): SVG's nonzero fill already draws overlaps correctly,
+so it is much cheaper. Only rows on screen download their font and draw. This still runs on the main
+thread (D14). The computer-font list is the exception: it shows each name with CSS, because those fonts are
+already installed and none is loaded until one is chosen.

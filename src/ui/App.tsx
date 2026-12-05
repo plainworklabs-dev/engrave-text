@@ -3,11 +3,15 @@
  * Everything runs locally in the browser.
  */
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { engrave, type EngraveOptions, type EngraveResult } from '../core/engine';
+import { engrave, prepareText, type EngraveOptions, type EngraveResult } from '../core/engine';
 import type { EngraveFont } from '../core/font';
+import type { MissingChar } from '../core/layout';
 import { FORMATS, exportFileName, getFormat, type FormatId } from '../export/formats';
-import { BUNDLED_FONTS, assetUrl, loadBundledFont } from '../fonts/catalog';
+import { DEFAULT_FONT_KEY, FONT_GROUPS, assetUrl } from '../fonts/catalog';
+import { listUserFonts, userFontsPersist, type UserFontRecord } from '../fonts/userFonts';
 import { downloadText } from './download';
+import { BUNDLED_CHOICES, findChoice, userChoices } from './fontChoices';
+import { FontPicker } from './FontPicker';
 import { Preview } from './Preview';
 import { loadSettings, saveSettings, type Settings } from './settings';
 
@@ -28,27 +32,50 @@ const DIGITS = [
 
 type FontState = { status: 'loading' } | { status: 'ready'; font: EngraveFont } | { status: 'error'; message: string };
 
+/** Points to the font tab that has fonts for the missing letters. */
+function missingAdvice(missing: readonly MissingChar[]): string {
+  const tabs = [...new Set(missing.map((m) => FONT_GROUPS.find((g) => g.script === m.script)?.label).filter(Boolean))];
+  return tabs.length > 0
+    ? `Choose a font from the ${tabs.join(' or ')} tab under Font, or remove these characters.`
+    : 'Choose another font (or add your own under My fonts), or remove these characters.';
+}
+
 export function App() {
   const [text, setText] = useState(SAMPLE_TEXT);
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [fontState, setFontState] = useState<FontState>({ status: 'loading' });
+  const [userFonts, setUserFonts] = useState<UserFontRecord[] | null>(null);
+  const [persist, setPersist] = useState(true);
   const opts = settings.options;
 
-  const bundled = BUNDLED_FONTS.find((f) => f.key === settings.fontKey) ?? BUNDLED_FONTS[0]!;
+  useEffect(() => {
+    listUserFonts().then(setUserFonts, () => setUserFonts([]));
+    userFontsPersist().then(setPersist, () => setPersist(false));
+  }, []);
+
+  const families = useMemo(() => [...BUNDLED_CHOICES, ...userChoices(userFonts ?? [])], [userFonts]);
+  // A saved "My fonts" choice can only be resolved once they are read from storage.
+  const waitingForUserFonts = userFonts === null && settings.fontKey.startsWith('my-');
+  const choice = waitingForUserFonts ? null : (findChoice(families, settings.fontKey) ?? findChoice(families, DEFAULT_FONT_KEY)!);
+  const choiceKey = choice?.style.key ?? '';
 
   useEffect(() => saveSettings(settings), [settings]);
 
   useEffect(() => {
+    if (!choice) return;
     let cancelled = false;
     setFontState({ status: 'loading' });
-    loadBundledFont(bundled).then(
+    choice.style.load().then(
       (font) => !cancelled && setFontState({ status: 'ready', font }),
       (e: unknown) => !cancelled && setFontState({ status: 'error', message: e instanceof Error ? e.message : String(e) }),
     );
     return () => {
       cancelled = true;
     };
-  }, [bundled.key]);
+  }, [choiceKey]);
+
+  const selectFont = (key: string) => setSettings((s) => ({ ...s, fontKey: key }));
+  const previewText = useMemo(() => prepareText(text, opts), [text, opts.digits, opts.removeMarks]);
 
   const result = useMemo<EngraveResult | { error: string } | null>(() => {
     if (fontState.status !== 'ready') return null;
@@ -69,9 +96,10 @@ export function App() {
   const hasInk = !!geom && geom.rings.length > 0;
   const hasMissing = !!ok && ok.missing.length > 0;
 
+  const fileTag = choice?.style.fileTag ?? 'font';
   const doDownload = () => {
     if (!ok || !hasInk) return;
-    downloadText(format.write(ok.geometry), exportFileName(bundled.key, ok.geometry, format), format.mime);
+    downloadText(format.write(ok.geometry), exportFileName(fileTag, ok.geometry, format), format.mime);
   };
 
   return (
@@ -83,7 +111,7 @@ export function App() {
       </header>
 
       <main>
-        <section class="card input-card" aria-label="Text and font">
+        <section class="card input-card" aria-label="Text">
           <label class="field">
             <span class="label">Text</span>
             <textarea
@@ -98,16 +126,6 @@ export function App() {
           </label>
 
           <div class="row">
-            <label class="field grow">
-              <span class="label">Font</span>
-              <select value={bundled.key} onChange={(e) => setSettings((s) => ({ ...s, fontKey: e.currentTarget.value }))}>
-                {BUNDLED_FONTS.map((f) => (
-                  <option key={f.key} value={f.key}>
-                    {f.label}  ({f.style})
-                  </option>
-                ))}
-              </select>
-            </label>
             <label class="field">
               <span class="label">Digits</span>
               <select value={opts.digits} onChange={(e) => setOpt('digits', e.currentTarget.value as EngraveOptions['digits'])}>
@@ -163,6 +181,33 @@ export function App() {
           </div>
         </section>
 
+        <section class="card font-card" aria-label="Font">
+          <div class="font-card-head">
+            <span class="label">Font</span>
+            {choice && (
+              <span class="font-current">
+                {choice.family.name}
+                {choice.family.styles.length > 1 && <span> · {choice.style.label}</span>}
+              </span>
+            )}
+          </div>
+          <FontPicker
+            families={families}
+            selectedKey={choiceKey}
+            onSelect={selectFont}
+            text={previewText}
+            direction={opts.direction}
+            userFontsReady={userFonts !== null}
+            userFontsPersist={persist}
+            onUserFontAdded={(record) => {
+              setUserFonts((list) => [...(list ?? []).filter((r) => r.id !== record.id), record]);
+              const added = userChoices([record])[0];
+              if (added) selectFont(added.defaultStyle.key);
+            }}
+            onUserFontRemoved={(id) => setUserFonts((list) => (list ?? []).filter((r) => r.id !== id))}
+          />
+        </section>
+
         <section class="card preview-card" aria-label="Preview">
           {fontState.status === 'loading' && <p class="status">Loading font…</p>}
           {fontState.status === 'error' && <p class="status error">{fontState.message}</p>}
@@ -182,7 +227,7 @@ export function App() {
           )}
           {ok?.warnings.map((w) => (
             <p class="status warning" role="alert" key={w}>
-              {w} Choose another font, or remove these characters.
+              {w} {missingAdvice(ok.missing)}
             </p>
           ))}
         </section>
@@ -261,23 +306,24 @@ export function App() {
               </button>
             )}
           </div>
-          {ok && hasInk && <p class="hint file-name">{exportFileName(bundled.key, ok.geometry, format)}</p>}
+          {ok && hasInk && <p class="hint file-name">{exportFileName(fileTag, ok.geometry, format)}</p>}
         </section>
       </main>
 
       <footer class="bottom">
-        <p>
-          Bundled fonts are free under the SIL Open Font License:{' '}
-          {BUNDLED_FONTS.filter((f, i, all) => all.findIndex((g) => g.license === f.license) === i).map((f, i) => (
-            <span key={f.key}>
-              {i > 0 && ', '}
-              <a href={assetUrl(f.license)} target="_blank" rel="noopener">
-                {f.label.replace(/ Bold$/, '')}
-              </a>
-            </span>
-          ))}
-          .
-        </p>
+        <details class="licences">
+          <summary>The {BUNDLED_CHOICES.length} built-in fonts are free under the SIL Open Font License (licence for each font)</summary>
+          <p>
+            {BUNDLED_CHOICES.map((f, i) => (
+              <span key={f.id}>
+                {i > 0 && ' · '}
+                <a href={assetUrl(f.license!)} target="_blank" rel="noopener">
+                  {f.name}
+                </a>
+              </span>
+            ))}
+          </p>
+        </details>
         <p>
           Testing a new engraving program? Download the <a href={assetUrl('magicart-kit.zip')}>import test kit</a> (calibration
           shapes and sample files).

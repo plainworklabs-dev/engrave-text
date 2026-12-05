@@ -9,7 +9,10 @@
  │   text, font, digits, size, options ──► engrave() ──► Preview (SVG) │
  │                                            │                         │
  │                                            └──► exporter ──► Blob ──► download
- │ Fonts: public/fonts/*.ttf (fetched lazily)  or the user's own file  │
+ │   FontPicker: tabs Arabic/Hebrew/English/My fonts, each row drawn   │
+ │               by textPreview() (same shaping as the export)         │
+ │ Fonts: public/fonts/<id>/*.ttf (fetched when shown)                 │
+ │        or "My fonts" (a file, or an installed font) kept in IndexedDB│
  └────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -64,9 +67,10 @@ text
 | Module | Responsibility | Notes |
 |---|---|---|
 | `core/hb.ts` | Lazy `import('harfbuzzjs')` | The WASM (~440 KB, 183 KB gzipped) loads after the page renders |
-| `core/font.ts` | Bytes -> `EngraveFont` (HarfBuzz face+font, metrics, cmap, outline cache) | Rejects WOFF2 for now with a clear message |
+| `core/font.ts` | Bytes -> `EngraveFont` (HarfBuzz face+font, metrics, cmap, outline cache); variable-font weight (`variations`), axes, TTC face count | Rejects WOFF2 with a clear message (DECISIONS D19) |
+| `core/preview.ts` | `textPreview()`: text + font -> one SVG path (curves kept, no merge) for the font list | Same shaping as the export |
 | `core/woff.ts` | Sniff TTF/OTF/TTC/WOFF/WOFF2; decode WOFF 1.0 | Uses the platform `DecompressionStream` |
-| `core/script.ts` | Unicode script of each character | Uses `\p{Script=…}` regex, so no data tables |
+| `core/script.ts` | Unicode script of each character; `dominantScript()` (which tab to open) | Uses `\p{Script=…}` regex, so no data tables |
 | `core/layout.ts` | Bidi, runs, shaping, visual order, alignment, missing glyphs | One font per layout for now (font fallback is future work) |
 | `core/bezier.ts` | Flattening with a closed-form segment count; exact bboxes | Deterministic, no recursion |
 | `core/outline.ts` | Commands -> rings; commands bbox; transform | |
@@ -75,15 +79,20 @@ text
 | `core/engine.ts` | Public API `engrave()` + `DEFAULT_OPTIONS` | |
 | `core/fontInfo.ts` | GSUB/GPOS feature -> lookup-type summary | Used by tests and `inspect-font` |
 | `export/*` | One file per format + `formats.ts` registry | See [FORMATS.md](FORMATS.md) |
-| `fonts/catalog.ts` | Bundled font list, `loadBundledFont` (fetch + cache) | |
-| `ui/*` | Preact components, settings persistence, download | Settings saved, text never saved |
+| `fonts/catalog.ts` | Bundled families (`FONT_FAMILIES`, tabs, files, weights), style expansion, `loadBundledStyle` (one download per file) | Checked against the real files by `tests/catalog.test.ts` |
+| `fonts/userFonts.ts` | "My fonts": import a file or an installed font (Local Font Access), store/list/remove in IndexedDB | Never uploaded; memory-only fallback |
+| `ui/fontChoices.ts` | Bundled + user fonts as one list of families/styles (`key`, `label`, `fileTag`, `load()`) | |
+| `ui/FontPicker.tsx` | Tabs, lazy rows with previews, weight select, missing-letter marks, My fonts actions | |
+| `ui/*` (other) | App, Preview, settings persistence, download | Settings saved, text never saved |
 
 ## Performance (measured, Stage 1)
 
 - First shape and union of a 12-letter Arabic phrase: about 20 ms. After that, under 5 ms per keystroke.
-- So the engine runs on the main thread for now. A Web Worker is planned for Stage 4, when the font
-  picker renders many previews at once.
-- Bundle: app JS 47 KB gzipped. HarfBuzz JS 11 KB + WASM 183 KB gzipped, loaded lazily. Fonts 110–430 KB each, fetched on demand.
+- So the engine runs on the main thread. The font picker (Stage 2) also runs there: its previews skip
+  flattening and merging, only rows on screen are drawn, and the text is debounced (120 ms). A Web Worker
+  stays an option if a slow PC ever struggles.
+- Bundle: app JS 54 KB gzipped. HarfBuzz JS 11 KB + WASM 183 KB gzipped, loaded lazily. Fonts 40 KB–1.2 MB
+  each (12 MB in total), each fetched only when its row is shown or it is chosen.
 
 ## Build and hosting
 

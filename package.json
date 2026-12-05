@@ -18,6 +18,7 @@
     "test:update": "vitest run --update",
     "kit": "tsx scripts/make-kit.ts",
     "inspect-font": "tsx scripts/inspect-font.ts",
+    "font-sheet": "tsx scripts/font-sheet.ts",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

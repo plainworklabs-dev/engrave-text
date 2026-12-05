@@ -52,6 +52,7 @@ Open a new terminal, or prepend `C:\Program Files\nodejs` to PATH for that comma
 | `npm run check` | typecheck + test + build. **Run before every commit** |
 | `npm run kit` | MagicART import test kit into `./magicart-kit/` and `./magicart-kit.zip` |
 | `npm run inspect-font -- <file>` | Print a font's OpenType features and lookup types |
+| `npm run font-sheet [-- <folder>]` | Engine vs Chrome comparison of every font in a folder (default `public/fonts`); open http://localhost:5173/font-sheet.html |
 | `python scripts/validate_dxf.py <dir>` | Validate DXFs with ezdxf (runs in CI; needs Python and `pip install ezdxf` locally) |
 
 ## 4. Hard rules (do not break these)
@@ -65,7 +66,8 @@ Open a new terminal, or prepend `C:\Program Files\nodejs` to PATH for that comma
    from `src/export/common.ts`.
 4. **Deterministic output.** The same input gives byte-identical files (golden tests depend on it).
 5. **Fonts never leave the browser.** No upload, no analytics, no telemetry. Never commit paid fonts or
-   fonts with unclear licences. Every bundled font needs its licence file next to it.
+   fonts with unclear licences. Every bundled font needs its licence file next to it. The user's own
+   fonts ("My fonts") may be kept in this browser's IndexedDB, nowhere else.
 6. **No backend, no paid services.** It must stay free to run on GitHub Pages.
 7. **Never silently drop letters.** Missing glyphs must be reported (`describeMissing`), and the
    default Download is blocked while any are missing.
@@ -83,7 +85,8 @@ src/core/          framework-free engine (browser + Node)
   text.ts          normalisation, digit styles, harakat removal
   script.ts        Unicode script detection and resolution (for run splitting)
   layout.ts        lines -> bidi runs -> HarfBuzz shaping -> positioned glyphs; ink alignment
-  font.ts          loading fonts (TTF/OTF/TTC/WOFF) into HarfBuzz; outline cache
+  font.ts          loading fonts (TTF/OTF/TTC/WOFF) into HarfBuzz; variable-font weights; outline cache
+  preview.ts       textPreview(): fast SVG path of a text for the font list (same shaping, no merge)
   woff.ts          container sniffing + WOFF 1.0 decoder
   hb.ts            lazy HarfBuzz (WASM) loader
   outline.ts       outline commands -> flattened rings; exact outline bbox
@@ -94,11 +97,13 @@ src/core/          framework-free engine (browser + Node)
   fontInfo.ts      GSUB/GPOS feature and lookup-type introspection
   types.ts         Pt, Ring, BBox, PathCmd, Transform
 src/export/        exporters: dxf.ts (R12, R14), svg.ts, hpgl.ts, calibration.ts, formats.ts (registry), common.ts
-src/fonts/catalog.ts   bundled font list + loader
-src/ui/            Preact UI: App.tsx, Preview.tsx, settings.ts, download.ts
+src/fonts/catalog.ts   bundled families (Arabic/Hebrew/English tabs, files, weights) + loader
+src/fonts/userFonts.ts "My fonts": add a file or an installed font, kept in IndexedDB
+src/ui/            Preact UI: App.tsx, FontPicker.tsx, fontChoices.ts (bundled + user fonts as one list),
+                   Preview.tsx, settings.ts, download.ts
 src/styles.css     styles (logical properties, ready for RTL UI)
-public/fonts/      bundled fonts + OFL.txt licence files
-scripts/           make-kit.ts, inspect-font.ts, validate_dxf.py
+public/fonts/<id>/ bundled fonts (38 families) + OFL.txt licence files
+scripts/           make-kit.ts, inspect-font.ts, font-sheet.ts, validate_dxf.py
 tests/             Vitest suites; tests/golden/ = byte-exact exporter outputs; __snapshots__/ = shaping snapshots
 docs/              all documentation (see README.md for the index)
 .github/workflows/ci.yml   CI (tests, build, ezdxf validation) + GitHub Pages deploy
@@ -108,8 +113,9 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The reasons behind each c
 
 ## 6. How to make common changes
 
-- **Add a bundled font:** follow [docs/FONTS.md](docs/FONTS.md) ("Adding a font"). In short: check the licence, copy the TTF + OFL.txt into
-  `public/fonts/<name>/`, add an entry in `src/fonts/catalog.ts`, run `npm run inspect-font`, add a shaping test if it is a complex script font.
+- **Add a bundled font:** follow [docs/FONTS.md](docs/FONTS.md) ("Adding a bundled font"). In short: check the licence (OFL), copy the
+  TTF + OFL.txt into `public/fonts/<id>/` (variable files renamed `<Name>-Variable.ttf`), add one line to `FONT_FAMILIES` in
+  `src/fonts/catalog.ts`, run `npm test` (`tests/catalog.test.ts` checks it against the file) and `npm run font-sheet` (compare with Chrome).
 - **Add an export format:** write `src/export/<fmt>.ts` (pure function `Geometry -> string`, ending with `assertAscii`),
   register it in `src/export/formats.ts`, add parser and golden tests in `tests/export.test.ts`, and document it in
   [docs/FORMATS.md](docs/FORMATS.md).
@@ -138,6 +144,8 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The reasons behind each c
 
 ## 9. Current status and next step
 
-See [docs/ROADMAP.md](docs/ROADMAP.md). Stage 1 is built and live at https://plainworklabs-dev.github.io/engrave-text/
-(repo `plainworklabs-dev/engrave-text`, first deploy 2026-12-05). **Waiting on:** the owner's MagicART test kit
-results, which decide the SVG/PLT defaults. Record them in [docs/MAGICART.md](docs/MAGICART.md), then start Stage 2.
+See [docs/ROADMAP.md](docs/ROADMAP.md). Live at https://plainworklabs-dev.github.io/engrave-text/
+(repo `plainworklabs-dev/engrave-text`). Stage 1 (engine, exports) and most of Stage 2 (38 fonts in Arabic/Hebrew/English
+tabs with live previews, weights, "My fonts") are done. **Waiting on:** the owner's first real test in MagicART (a DXF
+from the site; the test kit only if something goes wrong), which decides the SVG/PLT defaults. Record results in
+[docs/MAGICART.md](docs/MAGICART.md). Next candidates: Stage 3 exports/options, or font requests from the shop.

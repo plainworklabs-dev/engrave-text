@@ -8,5 +8,9 @@ Thumbs.db
 .vite/
 magicart-kit.zip
 
+# Font comparison sheet and fonts under consideration (npm run font-sheet)
+font-sheet.html
+_candidates/
+
 # Claude Code local settings (machine-specific)
 .claude/settings.local.json

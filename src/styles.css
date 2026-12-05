@@ -169,6 +169,248 @@ summary:focus-visible {
   color: var(--accent-ink);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Font picker */
+.font-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.font-current {
+  font-weight: 600;
+}
+
+.font-current span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs button {
+  font: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 8px 12px;
+  min-height: 40px;
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--gold);
+}
+
+.tabs button.has-selected::after {
+  content: ' •';
+  color: var(--gold);
+}
+
+.font-panel {
+  padding-top: 10px;
+}
+
+.font-list {
+  display: grid;
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+
+.font-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.font-row.selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+  background: #fffaf0;
+}
+
+.font-row.has-missing .font-sample {
+  opacity: 0.45;
+}
+
+.font-pick {
+  font: inherit;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: start;
+}
+
+.font-meta {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 11.5rem;
+  min-width: 0;
+}
+
+.font-name {
+  font-weight: 600;
+}
+
+.font-desc {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.font-missing {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--warn-ink);
+}
+
+.font-sample {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.font-sample svg {
+  height: 40px;
+  max-width: 100%;
+  fill: var(--ink);
+}
+
+.font-loading {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.font-row-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 8px;
+}
+
+.font-weight select {
+  min-width: 10rem;
+}
+
+.font-remove {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #cfc9bf;
+  background: #fff;
+  cursor: pointer;
+}
+
+.mine-actions {
+  margin-bottom: 8px;
+}
+
+.mine-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mine-actions .hint {
+  margin: 8px 0 0;
+}
+
+.empty {
+  margin: 4px 0;
+}
+
+.computer-fonts {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 8px;
+  background: #fbfaf7;
+}
+
+.computer-head {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.computer-head input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  border: 1px solid #cfc9bf;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.computer-list {
+  display: grid;
+  gap: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.computer-font {
+  font: inherit;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: start;
+}
+
+.computer-name {
+  flex: 0 0 11.5rem;
+  min-width: 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.computer-sample {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1.4rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Preview */
 .preview-card {
   min-height: 180px;
@@ -324,9 +566,24 @@ summary:focus-visible {
   color: inherit;
 }
 
+.licences summary {
+  cursor: pointer;
+}
+
+.licences p {
+  line-height: 1.8;
+}
+
 @media (max-width: 560px) {
   .app {
     padding: 10px;
+  }
+  .font-meta,
+  .computer-name {
+    flex-basis: 8.5rem;
+  }
+  .tabs button {
+    padding: 8px 9px;
   }
   .download {
     width: 100%;

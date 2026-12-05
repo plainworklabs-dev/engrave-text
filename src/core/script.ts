@@ -70,6 +70,23 @@ export function isRtlScript(tag: string): boolean {
 }
 
 /**
+ * The script with the most letters in `text` (Common/Inherited ignored), or
+ * null if there are no letters. Ties go to the script that appears first.
+ * Used to open the matching tab of the font picker.
+ */
+export function dominantScript(text: string): string | null {
+  const counts = new Map<string, number>();
+  for (const ch of text) {
+    const tag = scriptOf(ch.codePointAt(0)!);
+    if (tag === COMMON || tag === INHERITED || tag === UNKNOWN) continue;
+    counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  for (const [tag, n] of counts) if (best === null || n > counts.get(best)!) best = tag;
+  return best;
+}
+
+/**
  * Resolves a script tag for every UTF-16 index of `text`:
  * Inherited marks take the script of the previous character; Common
  * characters take the previous real script, or else the next one.

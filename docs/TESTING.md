@@ -11,6 +11,8 @@ Run everything with `npm run check` (typecheck + tests + build). CI runs the sam
 | `shaping.test.ts` | Aref Ruqaa uses `curs`/`calt`/`mark`/`mkmk`, and switching them off changes the result; joining forms; Amiri mark positioning; glyph-sequence snapshots; bidi visual order; RTL line with a Western number; multi-line; missing-glyph warnings |
 | `engine.test.ts` | Exact ink height/width in mm; margin; empty text; merged output has no remaining overlaps; mirror; tolerance; digits; harakat removal |
 | `export.test.ts` | Number formatting; DXF R12/R14 parsed with dxf-parser (every coordinate checked); R14 handles, owners, HANDSEED; ASCII + CRLF; SVG structure and units; exact HPGL; file names; golden files |
+| `catalog.test.ts` | Every bundled font: file exists and is a real font, OFL licence next to it, covers every letter of each of its tabs, shapes a sample with no missing letters at exactly 3 mm, variable weight range matches the file; style keys unique; old saved keys still work; Bold really is heavier than Light |
+| `fonts-user.test.ts` | Picker preview path; missing letters in previews; `dominantScript` (tab switching); TTC face count; bad face index; font ids; "My fonts" entries (weights, ASCII file tags, loading) |
 
 Fonts for tests are read from `public/fonts/` by `tests/helpers.ts`. Sample texts are generic phrases
 (no personal names).
@@ -48,10 +50,25 @@ When shaping or a font changes, compare our geometry with Chrome's rendering of 
 3. Type the same text in the app. The gold-framed browser rendering and the preview must show the same letter
    forms, joins, stacking and mark positions. (Done for Aref Ruqaa and Amiri on 2026-12-05: identical.)
 
+To compare many fonts at once: `npm run font-sheet` (all bundled fonts) or `npm run font-sheet -- _candidates`
+(a git-ignored folder of fonts you are considering), then open http://localhost:5173/font-sheet.html with
+`npm run dev` running. Each font is drawn by the engine (dark) next to Chrome's rendering of the same file
+(orange), at Regular and at its heaviest weight, with its letter coverage. They must match letter for letter.
+This is how the 38 bundled fonts were chosen.
+
 ## UI checks
 
 At desktop and 375 px mobile width: no horizontal scrolling, preview visible, Download reachable,
 missing-letter warning shown (try Hebrew text with an Arabic font).
+
+Font picker (browser only, not covered by Node tests):
+- Typing Hebrew while an Arabic font is chosen opens the Hebrew tab; the preview warning names that tab.
+- A variable font's weight list changes the preview, the size readout and the file name (e.g. `engrave-heebo-bold-3mm-r14.dxf`).
+- **My fonts:** add a TTF (button or drop): it appears, is selected, and survives a page reload (IndexedDB).
+  A `.txt` and a `.woff2` give clear errors. **Remove** deletes it from storage.
+- **Fonts on this computer** (Chrome/Edge): the browser asks for permission once; then a searchable list.
+  To test without the permission prompt, replace `window.queryLocalFonts` in the console with a function
+  returning `{ family, fullName, postscriptName, style, blob() }` objects built from bundled font files.
 
 ## Real-world check
 
